@@ -209,6 +209,7 @@ async function fetchJson(
   try {
     const res = await fetch(target, {
       method,
+      redirect: "error",
       headers: payload
         ? { "content-type": "application/json", ...headers }
         : headers,
@@ -391,7 +392,33 @@ async function testCustom(full: boolean, verified?: string[]): Promise<ConnTestR
   return probeCustomChat(cfg);
 }
 
+async function deepseekModels(cfg: ResolvedConfig): Promise<{ status: number; body: string }> {
+  const headers: Record<string, string> = cfg.deepseekAccount
+    ? { "x-dsh-auth-token": cfg.authToken }
+    : { "x-api-key": cfg.authToken };
+  const target = cfg.deepseekAccount ? "https://api.deepseek.com/models" : `${cfg.baseUrl}/v1/models`;
+  return fetchJson("GET", target, headers);
+}
+
+async function testDeepseek(full: boolean): Promise<ConnTestResult> {
+  const cfg = resolveConfig({ provider: "deepseek" });
+  if (!cfg.authToken) return fail("not_configured", cfg.model);
+  try {
+    if (full) {
+      const headers: Record<string, string> = cfg.deepseekAccount ? { "x-dsh-auth-token": cfg.authToken } : { "x-api-key": cfg.authToken };
+      const r = await fetchJson("POST", `${cfg.baseUrl}/v1/messages`, { ...headers, "anthropic-version": "2023-06-01" },
+        { model: cfg.model, max_tokens: 16, messages: [{ role: "user", content: "Hi" }] });
+      return classifyGeneration(r.status, r.body, cfg.model);
+    }
+    const r = await deepseekModels(cfg);
+    if (classifyAuth(r.status)) return fail("auth_expired", cfg.model);
+    if (r.status >= 200 && r.status < 300) return fromModelList(r.body, cfg.model, true);
+    return fail("error", cfg.model, `HTTP ${r.status}`);
+  } catch (err) { return netFail(err, cfg.model); }
+}
+
 export function testConnection(provider: Provider, full: boolean, verified?: string[]): Promise<ConnTestResult> {
+  if (provider === "deepseek") return testDeepseek(full);
   if (provider === "codex") return testCodex();
   if (provider === "gemini") return testGemini();
   if (provider === "custom") return testCustom(full, verified);
@@ -526,6 +553,14 @@ export function pickerCatalog(provider: Provider, body: string): Required<Pick<M
 export async function listModels(provider: Provider): Promise<ModelListResult> {
   const cfg = resolveConfig({ provider });
   try {
+    if (provider === "deepseek") {
+      if (!cfg.authToken) return { models: [], detail: "not configured" };
+      const r = await deepseekModels(cfg);
+      if (r.status < 200 || r.status >= 300) return { models: [], detail: `HTTP ${r.status}` };
+      const catalog = pickerCatalog(provider, r.body);
+      const models = [...new Set([cfg.model, ...catalog.models])];
+      return { ...catalog, models, suggestedModels: models };
+    }
     if (provider === "claude") {
       if (!cfg.authToken) return { models: [], detail: "not configured" };
       const localModels = loadLocalModelIds(provider);

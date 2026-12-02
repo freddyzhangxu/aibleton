@@ -246,23 +246,23 @@ function loadManualConfigs(context: Ctx): void {
     verifiedModels = {};
     if (data.modelPicker && typeof data.modelPicker === "object" && !Array.isArray(data.modelPicker)) {
       for (const [scope, prefs] of Object.entries(data.modelPicker)) {
-        if (/^(claude|codex|gemini|custom):/.test(scope)) modelPreferences[scope] = normalizeModelPreferences(prefs);
+        if (/^(claude|codex|gemini|custom|deepseek):/.test(scope)) modelPreferences[scope] = normalizeModelPreferences(prefs);
       }
     }
     if (data.verified && typeof data.verified === "object" && !Array.isArray(data.verified)) {
       for (const [scope, ids] of Object.entries(data.verified)) {
-        if (!/^(claude|codex|gemini|custom):/.test(scope) || !Array.isArray(ids)) continue;
+        if (!/^(claude|codex|gemini|custom|deepseek):/.test(scope) || !Array.isArray(ids)) continue;
         verifiedModels[scope] = [...new Set(ids
           .filter((id): id is string => typeof id === "string" && Boolean(id.trim()) && id.length <= 256)
           .map((id) => id.trim()))].slice(0, 100);
       }
     }
-    for (const p of ["claude", "codex", "gemini", "custom"] as Provider[]) {
+    for (const p of ["claude", "codex", "gemini", "custom", "deepseek"] as Provider[]) {
       const cfg = data[p];
       if (cfg && typeof cfg === "object") manualConfigs[p] = cfg;
     }
     if (data.lastProvider === "claude" || data.lastProvider === "codex" ||
-        data.lastProvider === "gemini" || data.lastProvider === "custom") {
+        data.lastProvider === "gemini" || data.lastProvider === "custom" || data.lastProvider === "deepseek") {
       lastProvider = data.lastProvider;
     }
     const a = data.audio;
@@ -484,7 +484,7 @@ export function startServer(context: Ctx): Promise<{ url: string; port: number }
       const providerParam =
         new URL(req.url, "http://127.0.0.1").searchParams.get("provider") ?? undefined;
       const provider: Provider =
-        providerParam === "codex" || providerParam === "gemini" || providerParam === "custom"
+        providerParam === "codex" || providerParam === "gemini" || providerParam === "custom" || providerParam === "deepseek"
           ? providerParam
           : "claude";
       const cfg = resolveConfig({ provider });
@@ -533,7 +533,7 @@ export function startServer(context: Ctx): Promise<{ url: string; port: number }
       }
       const providerParam = u.searchParams.get("provider") ?? undefined;
       const provider: Provider =
-        providerParam === "codex" || providerParam === "gemini" || providerParam === "custom"
+        providerParam === "codex" || providerParam === "gemini" || providerParam === "custom" || providerParam === "deepseek"
           ? providerParam
           : "claude";
       const full = u.searchParams.get("full") === "1";
@@ -559,7 +559,7 @@ export function startServer(context: Ctx): Promise<{ url: string; port: number }
     if (req.method === "POST" && req.url === "/api/model-preferences") {
       readBody((parsed) => {
         const provider = parsed.provider;
-        if (provider !== "claude" && provider !== "codex" && provider !== "gemini" && provider !== "custom") {
+        if (provider !== "claude" && provider !== "codex" && provider !== "gemini" && provider !== "custom" && provider !== "deepseek") {
           send(400, JSON.stringify({ error: "unknown provider" }));
           return;
         }
@@ -585,7 +585,7 @@ export function startServer(context: Ctx): Promise<{ url: string; port: number }
       const providerParam =
         new URL(req.url, "http://127.0.0.1").searchParams.get("provider") ?? undefined;
       const provider: Provider =
-        providerParam === "codex" || providerParam === "gemini" || providerParam === "custom"
+        providerParam === "codex" || providerParam === "gemini" || providerParam === "custom" || providerParam === "deepseek"
           ? providerParam
           : "claude";
       const scope = modelPreferenceScope(provider, resolveConfig({ provider }).baseUrl);
@@ -600,7 +600,7 @@ export function startServer(context: Ctx): Promise<{ url: string; port: number }
       const providerParam =
         new URL(req.url, "http://127.0.0.1").searchParams.get("provider") ?? undefined;
       const provider: Provider =
-        providerParam === "codex" || providerParam === "gemini" || providerParam === "custom"
+        providerParam === "codex" || providerParam === "gemini" || providerParam === "custom" || providerParam === "deepseek"
           ? providerParam
           : "claude";
       const cli = loadLocalConfig(provider);
@@ -621,7 +621,7 @@ export function startServer(context: Ctx): Promise<{ url: string; port: number }
       readBody((parsed) => {
         const provider: Provider =
           parsed.provider === "codex" || parsed.provider === "gemini" ||
-          parsed.provider === "custom"
+          parsed.provider === "custom" || parsed.provider === "deepseek"
             ? parsed.provider
             : "claude";
         const fields = (parsed.config ?? {}) as Record<string, unknown>;
@@ -646,7 +646,7 @@ export function startServer(context: Ctx): Promise<{ url: string; port: number }
     if (req.method === "POST" && req.url === "/api/last-provider") {
       readBody((parsed) => {
         const p = parsed.provider;
-        if (p === "claude" || p === "codex" || p === "gemini" || p === "custom") {
+        if (p === "claude" || p === "codex" || p === "gemini" || p === "custom" || p === "deepseek") {
           if (p !== lastProvider) {
             lastProvider = p;
             saveManualConfigs();
@@ -992,7 +992,7 @@ export function startServer(context: Ctx): Promise<{ url: string; port: number }
         // (whose localStorage may be empty) defaults to it.
         const chatProvider: Provider =
           parsed.provider === "codex" || parsed.provider === "gemini" ||
-          parsed.provider === "custom"
+          parsed.provider === "custom" || parsed.provider === "deepseek"
             ? parsed.provider
             : "claude";
         if (chatProvider !== lastProvider) {

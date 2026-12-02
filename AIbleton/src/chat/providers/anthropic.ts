@@ -92,16 +92,21 @@ export async function chatAnthropic(context: Ctx, cfg: ResolvedConfig, req: Chat
       authorization: `Bearer ${authToken}`,
       "x-api-key": authToken,
     };
-    if (authToken.startsWith("sk-ant-oat")) {
+    if (cfg.provider === "deepseek") {
+      delete headers.authorization;
+      delete headers["x-api-key"];
+      headers[cfg.deepseekAccount ? "x-dsh-auth-token" : "x-api-key"] = authToken;
+    }
+    if (cfg.provider !== "deepseek" && authToken.startsWith("sk-ant-oat")) {
       headers["anthropic-beta"] = "oauth-2025-04-20";
     }
     const requestBody = {
       model,
-      max_tokens: CLAUDE_MAX_TOKENS,
+      max_tokens: cfg.provider === "deepseek" ? 8192 : CLAUDE_MAX_TOKENS,
       system: req.systemPrompt ?? systemPromptFor(req.language, req.selectedSkillNames, req.simpleEdit),
       ...(languageRewriteOnly ? {} : { tools: chatTools }),
       messages,
-      ...(thinking && !suppressThinking ? { thinking } : {}),
+      ...(cfg.provider !== "deepseek" && thinking && !suppressThinking ? { thinking } : {}),
       ...speedRequestBody(cfg),
     };
     const requestChars = JSON.stringify({ ...requestBody, stream: true }).length;
@@ -120,6 +125,7 @@ export async function chatAnthropic(context: Ctx, cfg: ResolvedConfig, req: Chat
           phase = "body";
           toolHooks.debugLog(context, `ROUND ${round}: Claude headers status=${code} mode=${mode} elapsedMs=${(monotonicNow() - startedAt).toFixed(1)}`);
         },
+        cfg.provider === "deepseek",
       ), (line) => toolHooks.debugLog(context, line));
       status = res.status;
       data = res.data;
@@ -138,7 +144,7 @@ export async function chatAnthropic(context: Ctx, cfg: ResolvedConfig, req: Chat
           `error=${errMessage(err)} cause=${causeDetail.slice(0, 300)}`,
       );
       throw friendlyApiError({
-        what: "Claude",
+        what: cfg.provider === "deepseek" ? "DeepSeek Harness" : "Claude",
         settings: settingsPath(req.language, "ai"),
         raw: `${errMessage(err)} ${causeDetail}`.trim(),
         model,
@@ -151,7 +157,7 @@ export async function chatAnthropic(context: Ctx, cfg: ResolvedConfig, req: Chat
           `messages=${messages.length} tools=${chatTools.length} · 响应: ${JSON.stringify(data).slice(0, 500)}`,
       );
       throw friendlyApiError({
-        what: "Claude",
+        what: cfg.provider === "deepseek" ? "DeepSeek Harness" : "Claude",
         settings: settingsPath(req.language, "ai"),
         status,
         raw: data.error?.message ?? "",

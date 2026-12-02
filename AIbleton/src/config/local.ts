@@ -1,16 +1,18 @@
+import { loadHarnessConfig } from "./deepseek.js";
 import * as os from "node:os";
 import * as path from "node:path";
 import { readHomeFile } from "../paths.js";
 
 // ---------- Local CLI configs (Claude Code / Codex / Gemini) ----------
 
-export type Provider = "claude" | "codex" | "gemini" | "custom";
+export type Provider = "claude" | "codex" | "gemini" | "custom" | "deepseek";
 
 export const PROVIDER_NAMES: Record<Provider, string> = {
   claude: "Claude Code",
   codex: "Codex",
   gemini: "Gemini",
   custom: "Custom",
+  deepseek: "DeepSeek Harness",
 };
 
 export interface LocalConfig {
@@ -152,6 +154,7 @@ function loadGeminiConfig(): LocalConfig | null {
 }
 
 export function loadLocalConfig(provider: Provider): LocalConfig | null {
+  if (provider === "deepseek") return loadHarnessConfig();
   if (provider === "codex") return loadCodexConfig();
   if (provider === "gemini") return loadGeminiConfig();
   // Custom endpoints have no CLI to autodetect from — settings-UI config only.

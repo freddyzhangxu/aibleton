@@ -25,9 +25,11 @@ export async function requestAnthropicRound(
   body: Record<string, unknown>,
   signal: AbortSignal | null,
   onHeaders?: (status: number, mode: "sse" | "json") => void,
+  rejectRedirects = false,
 ): Promise<AnthropicRoundResponse> {
   const res = await fetch(url, {
     method: "POST",
+    ...(rejectRedirects ? { redirect: "error" as const } : {}),
     headers: { ...headers, accept: "text/event-stream" },
     body: JSON.stringify({ ...body, stream: true }),
     signal,

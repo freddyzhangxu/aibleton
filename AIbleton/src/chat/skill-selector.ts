@@ -87,14 +87,15 @@ async function requestSelectionText(
   const bodyText = `User request:\n${userText}\n\nAvailable skills:\n${catalog}`;
   const proxy = detectProxy();
 
-  if (cfg.provider === "claude") {
+  if (cfg.provider === "claude" || cfg.provider === "deepseek") {
     const response = await rawPost(new URL(`${cfg.baseUrl}/v1/messages`), {
       headers: speedRequestHeaders(cfg, {
         "content-type": "application/json",
         "anthropic-version": "2023-06-01",
-        authorization: `Bearer ${cfg.authToken}`,
-        "x-api-key": cfg.authToken,
-        ...(cfg.authToken.startsWith("sk-ant-oat") ? { "anthropic-beta": "oauth-2025-04-20" } : {}),
+        ...(cfg.provider === "deepseek"
+          ? { [cfg.deepseekAccount ? "x-dsh-auth-token" : "x-api-key"]: cfg.authToken }
+          : { authorization: `Bearer ${cfg.authToken}`, "x-api-key": cfg.authToken }),
+        ...(cfg.provider === "claude" && cfg.authToken.startsWith("sk-ant-oat") ? { "anthropic-beta": "oauth-2025-04-20" } : {}),
       }),
       body: JSON.stringify({
         model: cfg.model,

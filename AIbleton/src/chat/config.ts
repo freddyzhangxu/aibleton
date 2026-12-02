@@ -82,11 +82,12 @@ export interface ResolvedConfig {
   /** UI-selected provider-specific reasoning choice. */
   effort?: string;
   fastMode?: boolean;
+  deepseekAccount?: boolean;
 }
 
 export function resolveConfig(req: ChatRequest): ResolvedConfig {
   const provider: Provider =
-    req.provider === "codex" || req.provider === "gemini" || req.provider === "custom"
+    req.provider === "codex" || req.provider === "gemini" || req.provider === "custom" || req.provider === "deepseek"
       ? req.provider
       : "claude";
   // Manual settings-UI config wins over CLI autodetect; per-request fields win over both.
@@ -94,6 +95,12 @@ export function resolveConfig(req: ChatRequest): ResolvedConfig {
   const fromLocal = !req.apiKey && Boolean(local.authToken || local.apiKey);
   const fastMode = typeof req.fastMode === "boolean" ? req.fastMode : local.fastMode === true;
 
+  if (provider === "deepseek") {
+    const apiKey = req.apiKey || local.apiKey || "";
+    const account = !apiKey && Boolean(local.authToken);
+    const baseUrl = account ? "https://api.deepseek.com/anthropic" : (req.baseUrl || local.baseUrl || "https://api.deepseek.com/anthropic").replace(/\/$/, "");
+    return { provider, baseUrl, authToken: apiKey || local.authToken || "", model: req.model || local.model || "deepseek-flash", fromLocal, deepseekAccount: account, effort: req.effort, fastMode };
+  }
   if (provider === "custom") {
     // Generic OpenAI-compatible endpoint (Grok / DeepSeek / Kimi / OpenRouter /
     // Ollama / vLLM …): chat/completions protocol. No CLI autodetect, no
