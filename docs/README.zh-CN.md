@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  支持 <b>Codex、Claude、Gemini 及其他兼容的 AI 模型</b>，直接融入你的音乐制作流程。
+  支持 <b>Codex、Claude、Gemini、DeepSeek Harness 及其他兼容的 AI 模型</b>，直接融入你的音乐制作流程。
 </p>
 
 <p align="center">
@@ -196,6 +196,8 @@ Ableton Live
 ```
 
 AIbleton 将 **AI 模型** 与 **音乐制作运行时** 分离，因此可以使用不同的 AI Provider，同时保持一致的 Live 集成和音乐制作工具。
+
+**DeepSeek Harness：**在 AIbleton 的 AI 设置中选择 **DeepSeek**。AIbleton 可以读取本地 Harness 配置中的所选模型及账号凭据或官方 API Key（默认位于 `~/.dsh`，也可通过 `DSH_HOME` 指定）。
 
 ## Music Intelligence — 音乐智能
 

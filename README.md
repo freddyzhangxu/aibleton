@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  Use <b>Codex, Claude, Gemini, or other compatible AI models</b> directly in your music production workflow.
+  Use <b>Codex, Claude, Gemini, DeepSeek Harness, or other compatible AI models</b> directly in your music production workflow.
 </p>
 
 <p align="center">
@@ -196,6 +196,8 @@ Refine when needed
 ```
 
 AIbleton separates the **AI model** from the **music-production runtime**, allowing different AI providers to work with the same Live integration and production tools.
+
+**DeepSeek Harness:** Select **DeepSeek** in AIbleton's AI settings. AIbleton can read the selected model and account credentials or official API key from your local Harness configuration (`~/.dsh`, or `DSH_HOME` if set).
 
 ## Music Intelligence
 
