@@ -31,13 +31,13 @@
 
 ## 下载
 
-**当前版本：v0.9.23**
+**当前版本：v1.0.0**
 
 | 文件 | 说明 |
 |---|---|
-| [下载 AIbleton-0.9.23.ablx](https://github.com/freddyzhangxu/aibleton/releases/download/v0.9.23/AIbleton-0.9.23.ablx) | Live 扩展，**必需**。通过 **Live → 设置 → 扩展** 安装。 |
-| [下载 AIbletonBar-macOS.zip](https://github.com/freddyzhangxu/aibleton/releases/download/v0.9.22/AIbletonBar-macOS.zip) | 可选的浮动侧边栏。**需先安装上面的 `.ablx` 扩展才能使用**——它只是加载扩展提供的界面。**无需更新**——把 `.ablx` 保持最新即可。⚠️ **首次打开会被 macOS 拦截**（应用未公证）：在终端执行一次 `xattr -cr /Applications/AIbletonBar.app`——或右键点击 App → **打开** → **打开**。之后即可正常双击启动。 |
-| [下载 AIbletonBar-Windows.zip](https://github.com/freddyzhangxu/aibleton/releases/download/v0.9.22/AIbletonBar-Windows.zip) | 可选的浮动侧边栏。**需先安装上面的 `.ablx` 扩展才能使用**——它只是加载扩展提供的界面。**无需更新**——更新 `.ablx` 即可。 |
+| [下载 AIbleton-1.0.0.ablx](https://github.com/freddyzhangxu/aibleton/releases/download/v1.0.0/AIbleton-1.0.0.ablx) | Live 扩展，**必需**。通过 **Live → 设置 → 扩展** 安装。 |
+| [下载 AIbletonBar-macOS.zip](https://github.com/freddyzhangxu/aibleton/releases/download/v1.0.0/AIbletonBar-macOS.zip) | 可选的浮动侧边栏。**需先安装上面的 `.ablx` 扩展才能使用**——它只是加载扩展提供的界面。**无需更新**——把 `.ablx` 保持最新即可。⚠️ **首次打开会被 macOS 拦截**（应用未公证）：在终端执行一次 `xattr -cr /Applications/AIbletonBar.app`——或右键点击 App → **打开** → **打开**。之后即可正常双击启动。 |
+| [下载 AIbletonBar-Windows.zip](https://github.com/freddyzhangxu/aibleton/releases/download/v1.0.0/AIbletonBar-Windows.zip) | 可选的浮动侧边栏。**需先安装上面的 `.ablx` 扩展才能使用**——它只是加载扩展提供的界面。**无需更新**——更新 `.ablx` 即可。 |
 
 > **为什么有侧边栏**？在 Live 界面内打开 AIbleton 面板时，受扩展 SDK 限制，你将无法同时操作 Live 本身。AIbletonBar 悬浮在 Live 之上，聊天时可以继续操作 Live。
 
@@ -319,7 +319,7 @@ AIbleton 1.0 的目标，是让 AI 音乐制作在 Ableton Live 中变得**可�
 
 AIbleton 是一个基于 Ableton Extensions SDK 构建的开源 **AI 音乐制作 Agent**。
 
-项目正在迈向 1.0，目前重点关注：
+后续开发将重点关注：
 
 - 稳定性
 - Agent Quality
