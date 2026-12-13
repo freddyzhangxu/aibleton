@@ -19,7 +19,7 @@ AIbleton is an AI music-production assistant that runs inside Ableton Live. You 
 
 - Ableton Live **12.4.5 or later**, with support for the Ableton Extensions SDK.
 - The AIbleton `.ablx` extension installed. In Live, open **Settings → Extensions** to install it.
-- Valid authentication for at least one AI provider. Chat supports Codex, Claude Code, Gemini, and OpenAI-compatible services.
+- Valid authentication for at least one AI provider. Chat supports Codex, Claude Code, Gemini, DeepSeek Harness, and OpenAI-compatible services.
 - To generate new audio, you will also need an API key for Stable Audio, ElevenLabs, MiniMax, or a custom HTTP audio service.
 - To use factory drum kits such as 808 / 909, install the local **Drum Essentials Pack**. AIbleton does not download missing samples automatically.
 - To use AIbletonBar, install the optional macOS / Windows sidebar for your platform. You can still use AIbleton directly in Live without the sidebar.
@@ -28,7 +28,7 @@ AIbleton is an AI music-production assistant that runs inside Ableton Live. You 
 
 1. Open AIbleton in Live.
 2. Check the status at the top of the window. If it says no authentication was found, click the gear in the upper-right corner and open **AI Provider**.
-3. Select a provider and enter an API Key; enter an API endpoint and model name if needed. If left blank, Codex / Claude / Gemini will first try existing local CLI or environment configuration.
+3. Select a provider and enter an API Key if needed; enter an API endpoint and model name if needed. If left blank, Codex / Claude / Gemini can use existing local CLI or environment configuration, and DeepSeek can use local Harness configuration.
 4. Send a question that does not change the Set, such as `What tracks are currently in the Set?`, to confirm that AI can return an overview of the current project.
 
 If you use the **Custom** provider, you must enter both an API endpoint and a model. Local services (such as Ollama) may not require an API Key, depending on the service. AIbleton communicates with Custom services using the OpenAI-compatible chat/completions protocol.
@@ -52,10 +52,8 @@ If you use the **Custom** provider, you must enter both an API endpoint and a mo
 
 Under **Settings → AI Provider**, choose:
 
-- **Codex**: the default model is `gpt-5-codex`.
-- **Claude Code**: the default model is `claude-sonnet-5`.
-- **Gemini**: the default model is `gemini-flash-latest`.
-- **Custom**: for compatible endpoints such as Grok, DeepSeek, Kimi, OpenRouter, Ollama, and vLLM; enter your own API endpoint and model.
+- **Codex**, **Claude Code**, **Gemini**, and **DeepSeek Harness**: choose the corresponding provider and configure authentication and a model as needed.
+- **Custom**: for compatible endpoints such as Grok, Kimi, OpenRouter, Ollama, and vLLM; enter your own API endpoint and model.
 
 Under **Settings → Language**, you can change the interface and response language. Your model, provider, language, and commonly used settings are saved and restored when you reopen the interface.
 
