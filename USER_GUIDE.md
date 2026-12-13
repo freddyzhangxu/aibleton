@@ -17,7 +17,7 @@ AIbleton is an AI music-production assistant that runs inside Ableton Live. You 
 
 ### Requirements
 
-- Ableton Live **12.4.5 or later**, with support for the Ableton Extensions SDK.
+- Ableton Live **12 or 13**, with support for the Ableton Extensions SDK.
 - The AIbleton `.ablx` extension installed. In Live, open **Settings → Extensions** to install it.
 - Valid authentication for at least one AI provider. Chat supports Codex, Claude Code, Gemini, DeepSeek Harness, and OpenAI-compatible services.
 - To generate new audio, you will also need an API key for Stable Audio, ElevenLabs, MiniMax, or a custom HTTP audio service.
@@ -28,7 +28,7 @@ AIbleton is an AI music-production assistant that runs inside Ableton Live. You 
 
 1. Open AIbleton in Live.
 2. Check the status at the top of the window. If it says no authentication was found, click the gear in the upper-right corner and open **AI Provider**.
-3. Select a provider and enter an API Key if needed; enter an API endpoint and model name if needed. If left blank, Codex / Claude / Gemini can use existing local CLI or environment configuration, and DeepSeek can use local Harness configuration.
+3. Select a provider and enter an API Key, API endpoint, and model name if needed. If left blank, Codex / Claude / Gemini / DeepSeek can use existing local CLI, Harness, or environment configuration.
 4. Send a question that does not change the Set, such as `What tracks are currently in the Set?`, to confirm that AI can return an overview of the current project.
 
 If you use the **Custom** provider, you must enter both an API endpoint and a model. Local services (such as Ollama) may not require an API Key, depending on the service. AIbleton communicates with Custom services using the OpenAI-compatible chat/completions protocol.

@@ -8,7 +8,7 @@ AIbleton 是运行在 Ableton Live 里的 AI 音乐制作助手。你可以像�
 
 ### 所需条件
 
-- Ableton Live **12.4.5 或更高版本**，并支持 Ableton Extensions SDK。
+- Ableton Live **12 或 13** 中支持 Ableton Extensions SDK 的版本。
 - 已安装 AIbleton `.ablx` 扩展：在 Live 中打开 **设置 → Extensions** 安装。
 - 至少一种 AI provider 的可用认证。聊天支持 Codex、Claude Code、Gemini、DeepSeek Harness，以及 OpenAI-compatible 服务。
 - 如需生成新音频：另准备 Stable Audio、ElevenLabs、MiniMax 或自定义 HTTP 音频服务的 API key。
@@ -19,7 +19,7 @@ AIbleton 是运行在 Ableton Live 里的 AI 音乐制作助手。你可以像�
 
 1. 在 Live 中打开 AIbleton。
 2. 看窗口顶部状态：若提示未找到认证信息，点击右上角齿轮进入 **AI 配置**。
-3. 选择 provider，按需填入 API Key、API 地址和模型名。留空时，Codex / Claude / Gemini 可使用本机 CLI 或环境中的已有配置，DeepSeek 可使用本地 Harness 配置。
+3. 选择 provider，按需填入 API Key、API 地址和模型名。留空时，Codex / Claude / Gemini / DeepSeek 可使用本机 CLI、Harness 或环境中的已有配置。
 4. 发送一句不改动 Set 的问题，例如：`现在有哪些轨道？` 确认 AI 能返回当前工程概览。
 
 如果你使用 **Custom** provider，必须填写 API 地址和模型；本地服务（例如 Ollama）可按服务要求不填 API Key。AIbleton 使用 OpenAI-compatible chat/completions 协议与 Custom 服务通信。
