@@ -10,7 +10,7 @@ import {
 import { tileClipNotes } from "../musicstate/builder.js";
 import type { Ctx } from "../state.js";
 import { commonText } from "../i18n/common.js";
-import { resolveTrack, snapshotClip, toNum, type TrackRef } from "./helpers.js";
+import { resolveTrack, snapshotClip, songBeatsPerBar, toNum, type TrackRef } from "./helpers.js";
 
 // ---------- arrange_song ----------
 
@@ -41,10 +41,7 @@ interface ResolvedPlacement {
  */
 export async function arrangeSong(context: Ctx, input: Record<string, unknown>, language?: string): Promise<unknown> {
   const song = context.application.song;
-  const scenes = song.scenes ?? [];
-  const num = toNum(scenes[0]?.signatureNumerator) || 4;
-  const den = toNum(scenes[0]?.signatureDenominator) || 4;
-  const barBeats = (num * 4) / den;
+  const barBeats = songBeatsPerBar(song);
   const round1 = (x: number) => Math.round(x * 10) / 10;
 
   const rawPlacements = Array.isArray(input.placements) ? input.placements : null;

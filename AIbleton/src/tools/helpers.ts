@@ -9,6 +9,7 @@ import {
   type Device,
   type DeviceParameter,
   type NoteDescription,
+  type Scene,
   type Song,
   type Track,
 } from "@ableton-extensions/sdk";
@@ -137,12 +138,27 @@ export function deviceRefFrom(input: Record<string, unknown>): unknown {
   throw new Error("请提供 device_index 或 device_name");
 }
 
-/** The Extension Host bridge hands back BigInt for some numeric getters
- * (Scene.signatureNumerator confirmed on real Live 12.4.5) — normalize every
- * number crossing the host boundary or arithmetic blows up downstream. */
+/** Normalize numeric values from the Extension Host, including older bigint values. */
 export function toNum(v: unknown, fallback = 0): number {
   const n = Number(v as number);
   return Number.isFinite(n) ? n : fallback;
+}
+
+/** Live reports -1 when a Scene has no time signature of its own. */
+export function sceneTimeSignature(scene: Scene<"1.0.0"> | undefined): SongSnapshot["timeSig"] | null {
+  const numerator = toNum(scene?.signatureNumerator);
+  const denominator = toNum(scene?.signatureDenominator);
+  return numerator > 0 && denominator > 0 ? { numerator, denominator } : null;
+}
+
+function firstSceneTimeSignature(scenes: readonly Scene<"1.0.0">[] | undefined): SongSnapshot["timeSig"] {
+  // The SDK exposes scene overrides but no song-level time signature.
+  return sceneTimeSignature(scenes?.[0]) ?? { numerator: 4, denominator: 4 };
+}
+
+export function songBeatsPerBar(song: Song<"1.0.0">): number {
+  const { numerator, denominator } = firstSceneTimeSignature(song.scenes);
+  return (numerator * 4) / denominator;
 }
 
 /** Serialize a Live clip for analyzeSong. `start` is null for session clips. */
@@ -185,13 +201,9 @@ export function snapshotClip(c: Clip<"1.0.0">, start: number | null): SnapshotCl
  * `??`-guarded: smoke tests boot the server with a minimal fake song. */
 export function buildSongSnapshot(song: Song<"1.0.0">): SongSnapshot {
   const scenes = song.scenes ?? [];
-  const s0 = scenes[0];
   return {
     tempo: toNum(song.tempo, 120),
-    timeSig: {
-      numerator: toNum(s0?.signatureNumerator) || 4,
-      denominator: toNum(s0?.signatureDenominator) || 4,
-    },
+    timeSig: firstSceneTimeSignature(scenes),
     liveScale: {
       mode: !!song.scaleMode,
       root: toNum(song.rootNote),

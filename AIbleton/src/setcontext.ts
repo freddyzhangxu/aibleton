@@ -14,6 +14,7 @@ import {
   type Track,
 } from "@ableton-extensions/sdk";
 import type { Ctx } from "./state.js";
+import { sceneTimeSignature, toNum } from "./tools/helpers.js";
 
 // ---------- Current-Set identity for the system prompt ----------
 //
@@ -158,7 +159,10 @@ function describeFocus(context: Ctx): string | null {
   if (object instanceof Scene) {
     const index = context.application.song.scenes.findIndex((scene) => sameObject(scene, object));
     if (index < 0) return null;
-    return `Scene ${index} “${object.name}”, ${Number(object.signatureNumerator)}/${Number(object.signatureDenominator)}, ${Number(object.tempo)} BPM`;
+    const signature = sceneTimeSignature(object);
+    const tempo = toNum(object.tempo);
+    const meter = signature ? `, ${signature.numerator}/${signature.denominator}` : "";
+    return `Scene ${index} “${object.name}”${meter}${tempo > 0 ? `, ${tempo} BPM` : ""}`;
   }
 
   if (object instanceof ClipSlot) {

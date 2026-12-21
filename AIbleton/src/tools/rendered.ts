@@ -2,16 +2,11 @@ import { AudioClip, AudioTrack } from "@ableton-extensions/sdk";
 import { featuresFromBuffer } from "../dsp.js";
 import { readHomeBinary } from "../paths.js";
 import { toolState, type Ctx } from "../state.js";
-import { resolveTrack, toNum, trackResult } from "./helpers.js";
+import { resolveTrack, songBeatsPerBar, toNum, trackResult } from "./helpers.js";
 
 function round(x: number, places = 2): number {
   const p = 10 ** places;
   return Math.round(x * p) / p;
-}
-
-function barBeats(context: Ctx): number {
-  const scene = context.application.song.scenes[0];
-  return (toNum(scene?.signatureNumerator) || 4) * 4 / (toNum(scene?.signatureDenominator) || 4);
 }
 
 function renderRange(track: AudioTrack<"1.0.0">, input: Record<string, unknown>, beatsPerBar: number) {
@@ -47,7 +42,7 @@ export async function analyzeRenderedTrack(context: Ctx, input: Record<string, u
   if (!(audioTrack instanceof AudioTrack)) {
     throw new Error(`轨道 ${ref.index}（${ref.track.name}）不是 Audio Track；只能渲染编排区的音频轨道`);
   }
-  const range = renderRange(audioTrack, input, barBeats(context));
+  const range = renderRange(audioTrack, input, songBeatsPerBar(context.application.song));
   return await context.ui.withinProgressDialog(
     "正在从 Live 渲染音频…",
     { progress: 15 },

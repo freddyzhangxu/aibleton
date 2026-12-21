@@ -55,8 +55,8 @@ function audioClip(id: bigint): AudioClip<"1.0.0"> {
   });
 }
 
-function scene(id: bigint): Scene<"1.0.0"> {
-  return live(Scene.prototype, { handle: { id }, name: "Drop", signatureNumerator: 4, signatureDenominator: 4, tempo: 128 });
+function scene(id: bigint, numerator = 4, denominator = 4, tempo = 128): Scene<"1.0.0"> {
+  return live(Scene.prototype, { handle: { id }, name: "Drop", signatureNumerator: numerator, signatureDenominator: denominator, tempo });
 }
 
 function clipSlot(id: bigint, clip: MidiClip<"1.0.0">): ClipSlot<"1.0.0"> {
@@ -133,6 +133,7 @@ describe("setcontext", () => {
       { target: midiTrack(10n), expected: /MIDI track 0 “Bass”/ },
       { target: audioTrack(11n), expected: /audio track 0 “Vocal”/ },
       { target: scene(12n), expected: /Scene 0 “Drop”, 4\/4, 128 BPM/ },
+      { target: scene(19n, -1, -1, -1), expected: /Scene 0 “Drop”\. Treat/ },
       { target: clipSlot(13n, slotClip), expected: /ClipSlot on track 0 “Bass”, Session scene 0/ },
       { target: midiClip(15n), expected: /MIDI clip “Bass riff”.*starts at beat 8, lasts 4 beats, 1 notes/ },
       { target: audioClip(16n), expected: /audio clip “Vocal take”.*source Vocal\.wav/ },

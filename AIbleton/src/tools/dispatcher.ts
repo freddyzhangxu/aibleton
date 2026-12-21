@@ -66,6 +66,7 @@ import {
   resolveTrack,
   setParamValue,
   snapNotesToGrid,
+  songBeatsPerBar,
   toBpm,
   toNum,
   toStrArr,
@@ -714,8 +715,7 @@ export async function runTool(
     case "create_cue_point": {
       const bar = Number(input.bar);
       if (!Number.isInteger(bar) || bar < 1) throw new Error("bar 必须是从 1 开始的整数");
-      const s0 = song.scenes[0];
-      const beats = (toNum(s0?.signatureNumerator) || 4) * 4 / (toNum(s0?.signatureDenominator) || 4);
+      const beats = songBeatsPerBar(song);
       const cue = await context.withinTransaction(() => song.createCuePoint((bar - 1) * beats));
       cue.name = String(input.name ?? "").trim();
       return { created: cue.name, bar };

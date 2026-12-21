@@ -1,5 +1,5 @@
 import type { Ctx } from "../state.js";
-import { toNum } from "./helpers.js";
+import { songBeatsPerBar, toNum } from "./helpers.js";
 
 /**
  * Deterministic "what to listen to now" hint, attached to successful mutating
@@ -20,13 +20,6 @@ export type ListenHint = {
   /** True when the change replaced existing material — worth an A/B. */
   suggest_ab?: boolean;
 };
-
-function barBeatsOf(context: Ctx): number {
-  const scenes = context.application.song.scenes ?? [];
-  const num = toNum(scenes[0]?.signatureNumerator) || 4;
-  const den = toNum(scenes[0]?.signatureDenominator) || 4;
-  return (num * 4) / den;
-}
 
 function trackNameAt(context: Ctx, index: unknown): string | undefined {
   if (typeof index !== "number" || !Number.isInteger(index)) return undefined;
@@ -57,7 +50,7 @@ export function listenHintFor(
   input: Record<string, unknown>,
   result: Record<string, unknown>,
 ): ListenHint | undefined {
-  const barBeats = barBeatsOf(context);
+  const barBeats = songBeatsPerBar(context.application.song);
   const bars = (startBeat: number, lenBeats?: number): Pick<ListenHint, "start_bar" | "end_bar"> => {
     const startBar = Math.floor(startBeat / barBeats) + 1;
     const endBar = lenBeats && lenBeats > 0 ? Math.ceil((startBeat + lenBeats) / barBeats) : startBar;

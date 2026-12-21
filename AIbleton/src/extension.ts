@@ -32,9 +32,8 @@ export function activate(activation: ActivationContext) {
       .catch(() => {});
   });
 
-  // Beta 1 only exposes context menus. MENU_SCOPES intentionally excludes
-  // ArrangementSelection: that scope overlaps a direct Arrangement Clip and
-  // Live would render two identical Open actions.
+  // MENU_SCOPES excludes ArrangementSelection because it overlaps a direct
+  // Arrangement Clip and Live would render two identical Open actions.
   void sharedContextMenuRegistrationManager<ContextMenuScope<"1.0.0">>()
     .replace(context.ui, MENU_SCOPES, "Open", "ai-assistant.open")
     .catch((error) => console.error("AIbleton: context-menu registration failed:", error));

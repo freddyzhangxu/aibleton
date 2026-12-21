@@ -1,5 +1,6 @@
 import type { Ctx } from "./state.js";
 import type { ResolvedSelection } from "./setcontext.js";
+import { songBeatsPerBar } from "./tools/helpers.js";
 
 /**
  * Tool-side enforcement for the transient Live selection. Prompt context tells
@@ -101,7 +102,7 @@ export function explicitEditScopeFor(context: Ctx, text: string): ExplicitEditSc
     if (index >= 0 && index < context.application.song.tracks.length) trackIndices.add(index);
   }
 
-  const beatsPerBar = barBeats(context);
+  const beatsPerBar = songBeatsPerBar(context.application.song);
   const arrangementRanges: ExplicitEditScope["arrangementRanges"] = [];
   const addRange = (first: number, last: number) => {
     if (Number.isInteger(first) && Number.isInteger(last) && first >= 1 && last >= first) {
@@ -149,13 +150,6 @@ function targetTrackIndex(context: Ctx, input: Record<string, unknown>): number 
     .map((track, index) => ({ track, index }))
     .filter(({ track }) => track.name.trim().toLowerCase() === name);
   return matches.length === 1 ? matches[0].index : null;
-}
-
-function barBeats(context: Ctx): number {
-  const scene = context.application.song.scenes[0];
-  const numerator = Number(scene?.signatureNumerator) || 4;
-  const denominator = Number(scene?.signatureDenominator) || 4;
-  return numerator * 4 / denominator;
 }
 
 function isWithin(selection: Extract<ResolvedSelection, { kind: "arrangement" }>, start: number, end: number): boolean {
@@ -249,8 +243,9 @@ function checkArrangeSong(
       const startBar = num(spec.start_bar);
       const lengthBars = num(spec.length_bars);
       if (startBar !== null && lengthBars !== null && lengthBars > 0) {
-        const start = (startBar - 1) * barBeats(context);
-        const end = start + lengthBars * barBeats(context);
+        const beatsPerBar = songBeatsPerBar(context.application.song);
+        const start = (startBar - 1) * beatsPerBar;
+        const end = start + lengthBars * beatsPerBar;
         if (!isWithin(selection, start, end) && !rangeIsExplicit(scope, start, end)) return failure(selection, `placement 的时间范围 beat ${start}–${end}`);
       }
     }
@@ -259,8 +254,9 @@ function checkArrangeSong(
     const first = num(input.clear_range_bars[0]);
     const last = num(input.clear_range_bars[1]);
     if (first !== null && last !== null && last >= first) {
-      const start = (first - 1) * barBeats(context);
-      const end = last * barBeats(context);
+      const beatsPerBar = songBeatsPerBar(context.application.song);
+      const start = (first - 1) * beatsPerBar;
+      const end = last * beatsPerBar;
       if (!isWithin(selection, start, end) && !rangeIsExplicit(scope, start, end)) return failure(selection, `清除范围 beat ${start}–${end}`);
     }
   }
